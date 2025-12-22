@@ -1,0 +1,224 @@
+// prisma/schema.prisma
+// UNIFIED SCHEMA - With correct column mappings for event-processor.js compatibility
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// BLOCKCHAIN DATA TABLES (Substreams indexed data)
+// Column names mapped to lowercase to match raw SQL in event-processor.js
+// ============================================================================
+
+model Token {
+  id              String   @id
+  poolAddress     String   @map("pooladdress")
+  name            String
+  symbol          String
+  gLimitPercent   String?  @map("glimitpercent")
+  gLimitPeriod    String?  @map("glimitperiod")
+  wLimitPercent   String?  @map("wlimitpercent")
+  wLimitPeriod    String?  @map("wlimitperiod")
+  createdAt       DateTime @default(now()) @map("createdat")
+  lastFetchedAt   DateTime @default(now()) @map("lastfetchedat")
+
+  @@map("tokens")
+  @@index([poolAddress])
+  @@index([symbol])
+}
+
+model Buy {
+  id              String   @id
+  recipient       String
+  token           String
+  stableAmountIn  BigInt   @map("stableamountin")
+  tokenAmountOut  BigInt   @map("tokenamountout")
+  blockNumber     BigInt?  @map("blocknumber")
+  blockTimestamp  BigInt?  @map("blocktimestamp")
+  logIndex        Int?     @map("logindex")
+  newPrice        BigInt   @default(0) @map("newprice")
+
+  @@map("buys")
+  @@index([token])
+  @@index([recipient])
+  @@index([blockTimestamp(sort: Desc)])
+}
+
+model Sell {
+  id              String   @id
+  recipient       String
+  token           String
+  stableAmountOut BigInt   @map("stableamountout")
+  tokenAmountIn   BigInt   @map("tokenamountin")
+  blockNumber     BigInt?  @map("blocknumber")
+  blockTimestamp  BigInt?  @map("blocktimestamp")
+  logIndex        Int?     @map("logindex")
+  newPrice        BigInt   @default(0) @map("newprice")
+
+  @@map("sells")
+  @@index([token])
+  @@index([recipient])
+  @@index([blockTimestamp(sort: Desc)])
+}
+
+model TokenHolder {
+  address     String
+  token       String
+  balance     Decimal   @default(0) @db.Decimal(40, 0)
+  lastUpdated DateTime  @default(now()) @map("lastupdated")
+  logIndex    Int?      @map("logindex")
+
+  @@id([address, token])
+  @@map("tokenholders")
+  @@index([token])
+  @@index([balance(sort: Desc)])
+}
+
+model Cursor {
+  id        String  @id
+  cursor    String
+  blockNum  BigInt? @map("block_num")
+  blockId   String? @map("block_id")
+
+  @@map("cursors")
+}
+
+model PoolCreatedEvent {
+  trxHash         String   @map("trxhash")
+  ordinal         BigInt
+  pool            String
+  projectMint     String   @map("projectmint")
+  creator         String
+  pairToken       String   @map("pairtoken")
+  startPrice      BigInt   @map("startprice")
+  endPrice        BigInt   @map("endprice")
+  requireRaiseUsd BigInt   @map("requireraiseusd")
+  hasWalletLimits Boolean  @map("haswalletlimits")
+  useRaydium      Boolean  @map("useraydium")
+  createdAt       DateTime @default(now()) @map("createdat")
+
+  @@id([trxHash, ordinal])
+  @@map("pool_created_events")
+  @@index([pool])
+  @@index([projectMint])
+}
+
+model TokenBoughtEvent {
+  trxHash          String   @map("trxhash")
+  ordinal          BigInt
+  pool             String
+  buyer            String
+  recipient        String
+  stableAmountIn   BigInt   @map("stableamountin")
+  projectTokensOut BigInt   @map("projecttokensout")
+  isLocked         Boolean  @map("islocked")
+  newPrice         BigInt   @map("newprice")
+  createdAt        DateTime @default(now()) @map("createdat")
+
+  @@id([trxHash, ordinal])
+  @@map("token_bought_events")
+  @@index([pool])
+  @@index([recipient])
+}
+
+model TokenSoldEvent {
+  trxHash         String   @map("trxhash")
+  ordinal         BigInt
+  pool            String
+  seller          String
+  recipient       String
+  projectAmountIn BigInt   @map("projectamountin")
+  stableAmountOut BigInt   @map("stableamountout")
+  fromLocked      Boolean  @map("fromlocked")
+  newPrice        BigInt   @map("newprice")
+  createdAt       DateTime @default(now()) @map("createdat")
+
+  @@id([trxHash, ordinal])
+  @@map("token_sold_events")
+  @@index([pool])
+  @@index([seller])
+}
+
+model InitialBuyExecutedEvent {
+  trxHash        String   @map("trxhash")
+  ordinal        BigInt
+  pool           String
+  creator        String
+  stableAmount   BigInt   @map("stableamount")
+  tokensReceived BigInt   @map("tokensreceived")
+  isLocked       Boolean  @map("islocked")
+  createdAt      DateTime @default(now()) @map("createdat")
+
+  @@id([trxHash, ordinal])
+  @@map("initial_buy_executed_events")
+  @@index([pool])
+  @@index([creator])
+}
+
+// ============================================================================
+// APPLICATION DATA TABLES (Migrated from frontend)
+// ============================================================================
+
+model Favorites {
+  id             String   @id @default(cuid())
+  chainId        Int      @map("chain_id")
+  tokenAddress   String   @map("token_address")
+  walletAddress  String   @map("wallet_address")
+  isFavorite     Boolean  @default(false) @map("is_favorite")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @map("updated_at")
+
+  @@unique([chainId, tokenAddress, walletAddress])
+  @@map("favorites")
+}
+
+model HowItWorksPopup {
+  id            String  @id @default(cuid())
+  walletAddress String  @unique @map("wallet_address")
+  showPopup     Boolean @default(true) @map("show_popup")
+
+  @@map("how_it_works_popup")
+}
+
+model LaunchpadConfig {
+  id              String @id @default(cuid())
+  chainId         Int    @unique @map("chain_id")
+  fee             Int    @default(1000)
+  tradingFee      Int    @default(100) @map("trading_fee")
+  requireRaiseUsd Int    @default(100000) @map("require_raise_usd")
+
+  @@map("launchpad_config")
+}
+
+model AddTokenStatus {
+  id            String  @id @default(cuid())
+  chainId       Int     @map("chain_id")
+  tokenAddress  String  @map("token_address")
+  walletAddress String  @map("wallet_address")
+  isAdded       Boolean @default(false) @map("is_added")
+
+  @@unique([chainId, tokenAddress, walletAddress])
+  @@map("add_token_status")
+}
+
+model TelegramConnection {
+  id                 String   @id @default(cuid())
+  walletAddress      String   @unique @map("wallet_address")
+  telegramId         BigInt   @map("telegram_id")
+  telegramUsername   String?  @map("telegram_username")
+  telegramFirstName  String?  @map("telegram_first_name")
+  telegramPhotoUrl   String?  @map("telegram_photo_url")
+  isGroupMember      Boolean  @default(false) @map("is_group_member")
+  alertsEnabled      Boolean  @default(false) @map("alerts_enabled")
+  authDate           DateTime @map("auth_date")
+  connectedAt        DateTime @default(now()) @map("connected_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("telegram_connections")
+  @@index([telegramId])
+}

@@ -47,9 +47,6 @@
 
 
 
-// src/api/server.js
-// Express API server with both blockchain and app data routes
-
 const express = require('express');
 const cors = require('cors');
 const routes = require('./routes');
@@ -57,7 +54,6 @@ const routes = require('./routes');
 function startAPI(resources, port) {
   const app = express();
   
-  // CORS configuration - allow frontend origins
   app.use(cors({ 
     origin: '*',
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
@@ -66,16 +62,13 @@ function startAPI(resources, port) {
   
   app.use(express.json());
   
-  // Inject resources (db, cache, prisma) into request
   app.use((req, res, next) => {
     req.resources = resources;
     next();
   });
   
-  // Mount API routes
   app.use('/api', routes);
   
-  // Health check endpoint
   app.get('/health', (req, res) => {
     res.json({ 
       status: 'ok', 
@@ -89,7 +82,6 @@ function startAPI(resources, port) {
     });
   });
 
-  // Database status endpoint
   app.get('/status/db', async (req, res) => {
     try {
       const client = await resources.db.pool.connect();
@@ -112,7 +104,6 @@ function startAPI(resources, port) {
     }
   });
   
-  // 404 handler
   app.use((req, res) => {
     res.status(404).json({ 
       error: 'Not found',
@@ -120,7 +111,6 @@ function startAPI(resources, port) {
     });
   });
 
-  // Error handler
   app.use((err, req, res, next) => {
     console.error('API Error:', err);
     res.status(500).json({ 

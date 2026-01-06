@@ -255,9 +255,6 @@
 
 
 
-// src/index.js
-// Main entry point - initializes database, Prisma, cache, RPC, API, and sink
-
 require('dotenv').config();
 
 const { startSink } = require('./sink/stream');
@@ -266,28 +263,22 @@ const Database = require('./lib/database');
 const Cache = require('./lib/cache');
 const prisma = require('./lib/prisma');
 
-// RPC client for Solana chain data
 const rpcClient = require('./lib/rpc-client');
 
 const sharedResources = {
   db: null,
-  prisma: null,  // Added Prisma client
+  prisma: null, 
   cache: null,
   rpcClient: null,
 };
 
 let apiServer = null;
 
-/* -------------------------------------------------------------------------- */
-/*                                   MAIN                                     */
-/* -------------------------------------------------------------------------- */
-
 async function main() {
-  console.log('\n🚀 Starting Solana Substreams Sink + API...\n');
+  console.log('\n Starting Solana Substreams Sink + API...\n');
 
   try {
-    /* ----------------------------- DATABASE -------------------------------- */
-    console.log('📦 Initializing database (pg Pool)...');
+    console.log(' Initializing database (pg Pool)...');
     sharedResources.db = new Database();
 
     const connected = await sharedResources.db.testConnection();
@@ -296,37 +287,29 @@ async function main() {
     }
 
     await sharedResources.db.initializeSchema();
-    console.log('✅ pg Pool ready');
+    console.log(' pg Pool ready');
 
-    /* ----------------------------- PRISMA ---------------------------------- */
     console.log('📦 Initializing Prisma client...');
     sharedResources.prisma = prisma;
     
-    // Test Prisma connection
     await prisma.$connect();
-    console.log('✅ Prisma client connected');
-
-    /* ------------------------------- CACHE --------------------------------- */
-    console.log('🧠 Initializing cache...');
+    console.log(' Prisma client connected');
+    console.log(' Initializing cache...');
     sharedResources.cache = new Cache();
-    sharedResources.cache.startCleanup(60000); // Cleanup every 60 seconds
-    console.log('✅ Cache ready');
+    sharedResources.cache.startCleanup(60000);
+    console.log(' Cache ready');
 
-    /* ------------------------------- RPC ----------------------------------- */
-    console.log('🌐 Initializing RPC client...');
+    console.log(' Initializing RPC client...');
     sharedResources.rpcClient = rpcClient;
 
-    // Make globally visible (used inside rpc-client preload logging)
     global.sharedResources = sharedResources;
-    console.log('✅ RPC client ready');
+    console.log(' RPC client ready');
 
-    /* ------------------------------- API ----------------------------------- */
-    console.log('\n🌍 Starting API server...');
+    console.log('\n Starting API server...');
     const port = process.env.PORT || 4000;
     apiServer = startAPI(sharedResources, port);
-    console.log(`✅ API listening on http://localhost:${port}`);
+    console.log(` API listening on http://localhost:${port}`);
 
-    // Log available endpoints
     console.log('\n📡 Available API endpoints:');
     console.log('   Blockchain Data:');
     console.log('     GET  /api/buy-sell-data/:tokenAddress');
@@ -348,39 +331,39 @@ async function main() {
     console.log('     GET  /health');
     console.log('     GET  /status/db');
 
-    /* --------------------------- PRELOAD POOLS ----------------------------- */
-    console.log('\n🔄 Pre-loading pools from chain...');
+    console.log('\n Pre-loading pools from chain...');
     const poolCount = await sharedResources.rpcClient.preloadAllPools();
 
     if (poolCount === 0) {
-      console.log('⚠️  No pools preloaded');
+      console.log('  No pools preloaded');
       console.log('   → Pools will load on-demand');
       console.log('   → Initial indexing may be slow\n');
     } else {
-      console.log(`✅ ${poolCount} pools cached\n`);
+      console.log(` ${poolCount} pools cached\n`);
     }
 
-    /* ------------------------------ SINK ----------------------------------- */
-    console.log('🛰️  Starting Substreams sink...');
-    startSink(sharedResources);
+    console.log('  Starting Substreams sink...');
+    // startSink(sharedResources);
+    if (process.env.SERVER_ONLY !== 'true') {
+      console.log('  Starting Substreams sink...');
+      startSink(sharedResources);
+    } else {
+      console.log('  SERVER_ONLY mode - Skipping Substreams sink');
+    }
 
-    console.log('\n🎉 System running successfully!');
+    console.log('\n System running successfully!');
     console.log(`   API  : http://localhost:${port}`);
-    console.log('   Sink : Processing blocks...\n');
+    // console.log('   Sink : Processing blocks...\n');
 
   } catch (error) {
-    console.error('\n❌ Startup failed');
+    console.error('\n Startup failed');
     console.error(error);
     process.exit(1);
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/*                               SHUTDOWN                                     */
-/* -------------------------------------------------------------------------- */
-
 async function gracefulShutdown() {
-  console.log('\n🛑 Shutting down gracefully...');
+  console.log('\n Shutting down gracefully...');
 
   try {
     if (apiServer) {
@@ -394,24 +377,20 @@ async function gracefulShutdown() {
     }
 
     if (sharedResources.db) {
-      console.log('🔌 Closing database pool...');
+      console.log(' Closing database pool...');
       await sharedResources.db.close();
     }
   } catch (err) {
-    console.error('⚠️ Shutdown error:', err);
+    console.error(' Shutdown error:', err);
   }
 
   setTimeout(() => {
-    console.log('👋 Exit complete');
+    console.log(' Exit complete');
     process.exit(0);
   }, 500);
 }
 
 process.on('SIGINT', gracefulShutdown);
 process.on('SIGTERM', gracefulShutdown);
-
-/* -------------------------------------------------------------------------- */
-/*                                   START                                    */
-/* -------------------------------------------------------------------------- */
 
 main();

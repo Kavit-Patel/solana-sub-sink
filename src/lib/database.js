@@ -168,9 +168,6 @@
 
 
 
-// src/lib/database.js
-// Database module with both pg Pool (for streaming CTEs) and Prisma (for CRUD)
-
 const { Pool } = require('pg');
 const fs = require('fs');
 const path = require('path');
@@ -178,7 +175,6 @@ require('dotenv').config();
 
 class Database {
   constructor() {
-    // pg Pool for high-performance streaming operations (CTEs)
     this.pool = new Pool({
       connectionString: process.env.DATABASE_URL,
       ssl: {
@@ -190,11 +186,9 @@ class Database {
       connectionTimeoutMillis: 5000  
     });
 
-    // Prisma client for CRUD operations (app data)
     this.prisma = null;
   }
 
-  // Initialize Prisma client
   async initializePrisma() {
     try {
       const prisma = require('./prisma');
@@ -227,7 +221,6 @@ class Database {
     try {
       const schemaPath = path.join(__dirname, '..', 'schema', 'schema.sql');
       
-      // Check if schema.sql exists (it might be removed after full Prisma migration)
       if (fs.existsSync(schemaPath)) {
         const schema = fs.readFileSync(schemaPath, 'utf8');
         
@@ -245,7 +238,6 @@ class Database {
         console.log('📦 No schema.sql found - assuming Prisma manages schema');
       }
 
-      // Ensure cursors table exists (always needed for streaming)
       await client.query(`
         CREATE TABLE IF NOT EXISTS cursors (
           id TEXT PRIMARY KEY,
@@ -255,10 +247,10 @@ class Database {
         )
       `);
       
-      console.log('✅ Schema initialized successfully');
+      console.log(' Schema initialized successfully');
       return true;
     } catch (error) {
-      console.error('❌ Schema initialization failed:', error.message);
+      console.error(' Schema initialization failed:', error.message);
       throw error;
     } finally {
       client.release();
@@ -275,14 +267,14 @@ class Database {
         ORDER BY table_name
       `);
       
-      console.log('📋 Existing tables:');
+      console.log(' Existing tables:');
       result.rows.forEach(row => {
         console.log(`   - ${row.table_name}`);
       });
       
       return result.rows;
     } catch (error) {
-      console.error('❌ Failed to check tables:', error.message);
+      console.error(' Failed to check tables:', error.message);
       throw error;
     } finally {
       client.release();
@@ -302,10 +294,10 @@ class Database {
         return result.rows[0].cursor;
       }
       
-      console.log('📍 No cursor found, will start from configured block');
+      console.log(' No cursor found, will start from configured block');
       return null;
     } catch (error) {
-      console.error('❌ Failed to get cursor:', error.message);
+      console.error(' Failed to get cursor:', error.message);
       return null;
     } finally {
       client.release();
@@ -325,9 +317,9 @@ class Database {
           block_id = $4
       `, [id, cursor, blockNum, blockId]);
       
-      console.log(`💾 Cursor saved at block: ${blockNum}`);
+      console.log(` Cursor saved at block: ${blockNum}`);
     } catch (error) {
-      console.error('❌ Failed to save cursor:', error.message);
+      console.error(' Failed to save cursor:', error.message);
       throw error;
     } finally {
       client.release();
@@ -335,11 +327,9 @@ class Database {
   }
 
   async close() {
-    // Close pg Pool
     await this.pool.end();
     console.log('🔌 pg Pool connection closed');
 
-    // Disconnect Prisma
     if (this.prisma) {
       await this.prisma.$disconnect();
       console.log('🔌 Prisma connection closed');

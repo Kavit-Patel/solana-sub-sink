@@ -1,10 +1,6 @@
-// src/api/routes/config.js
-// Launchpad configuration API routes
-
 const express = require('express');
 const router = express.Router();
 
-// GET /api/config - Get all launchpad configs
 router.get('/', async (req, res) => {
   try {
     const { prisma } = req.resources;
@@ -17,7 +13,6 @@ router.get('/', async (req, res) => {
       where,
     });
 
-    // Map to snake_case for frontend compatibility
     const mappedConfigs = configs.map(c => ({
       id: c.id,
       chain_id: c.chainId,
@@ -33,7 +28,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /api/config/:chainId - Get config for specific chain
 router.get('/:chainId', async (req, res) => {
   try {
     const { prisma } = req.resources;
@@ -60,7 +54,6 @@ router.get('/:chainId', async (req, res) => {
   }
 });
 
-// PUT /api/config - Upsert config
 router.put('/', async (req, res) => {
   try {
     const { prisma } = req.resources;

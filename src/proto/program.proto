@@ -16,6 +16,7 @@ message InitialBuyExecuted_Event {
     uint64 stable_amount = 4;
     uint64 tokens_received = 5;
     bool is_locked = 6;
+    uint64 new_price = 7;
 }
 
 message PoolCreated_Event {

@@ -249,10 +249,6 @@ const idl = require('../idl/solana_launchpad.json');
 const bs58 = require('bs58');
 const bs58Encode = bs58.encode || bs58.default.encode;
 
-/* -------------------------------------------------------------------------- */
-/*                                  CONFIG                                    */
-/* -------------------------------------------------------------------------- */
-
 const RPC_URLS = [
   process.env.SOLANA_RPC_URL1,
   process.env.SOLANA_RPC_URL2,
@@ -265,16 +261,10 @@ if (RPC_URLS.length === 0) {
 
 const PROGRAM_ID = new PublicKey(process.env.PROGRAM_ID);
 
-/* -------------------------------------------------------------------------- */
-/*                              INTERNAL STATE                                 */
-/* -------------------------------------------------------------------------- */
-
 let rpcIndex = 0;
 
-// Stable connection for Anchor (CRITICAL)
 const anchorConnection = new Connection(RPC_URLS[0], 'confirmed');
 
-// Dummy wallet (read-only Anchor usage)
 const dummyWallet = {
   publicKey: Keypair.generate().publicKey,
   signTransaction: async (tx) => tx,
@@ -287,12 +277,7 @@ const provider = new AnchorProvider(anchorConnection, dummyWallet, {
 
 const program = new Program(idl, provider);
 
-// In-memory cache
 const poolCache = new Map();
-
-/* -------------------------------------------------------------------------- */
-/*                               UTILITIES                                     */
-/* -------------------------------------------------------------------------- */
 
 function getRawConnection() {
   const url = RPC_URLS[rpcIndex];
@@ -302,10 +287,6 @@ function getRawConnection() {
   return new Connection(url, 'confirmed');
 }
 
-/**
- * Anchor account discriminator (modern & correct)
- * First 8 bytes of sha256("account:<name>")
- */
 function getAccountDiscriminator(accountName) {
   return crypto
     .createHash('sha256')
@@ -314,15 +295,7 @@ function getAccountDiscriminator(accountName) {
     .slice(0, 8);
 }
 
-/* -------------------------------------------------------------------------- */
-/*                           PRELOAD ALL POOLS                                  */
-/* -------------------------------------------------------------------------- */
-
 async function preloadAllPools() {
-  console.log('═══════════════════════════════════════════════');
-  console.log('[PRELOAD] Starting pool preload');
-  console.log('[PRELOAD] Program ID:', PROGRAM_ID.toBase58());
-  console.log('═══════════════════════════════════════════════');
 
   const connection = getRawConnection();
 
@@ -367,19 +340,10 @@ async function preloadAllPools() {
     }
   }
 
-  console.log('═══════════════════════════════════════════════');
-  console.log(`[PRELOAD] Done | success=${success}, failed=${failed}`);
-  console.log('═══════════════════════════════════════════════');
-
   return success;
 }
 
-/* -------------------------------------------------------------------------- */
-/*                        FETCH SINGLE POOL METADATA                            */
-/* -------------------------------------------------------------------------- */
-
 async function fetchPoolMetadata(poolAddress) {
-  console.log('───────────────────────────────────────────────');
   console.log(`[POOL] Fetch request: ${poolAddress}`);
 
   if (poolCache.has(poolAddress)) {
@@ -388,8 +352,6 @@ async function fetchPoolMetadata(poolAddress) {
   }
 
   const poolKey = new PublicKey(poolAddress);
-
-  /* ------------------------- RAW ACCOUNT VALIDATION ------------------------ */
 
   let accountInfo;
   try {
@@ -409,8 +371,6 @@ async function fetchPoolMetadata(poolAddress) {
     console.warn(`[POOL] Owner: ${accountInfo.owner.toBase58()}`);
     return cacheFallback(poolAddress, 'Invalid owner');
   }
-
-  /* ----------------------------- ANCHOR FETCH ------------------------------ */
 
   try {
     console.log('[POOL] Fetching via Anchor');
@@ -445,10 +405,6 @@ async function fetchPoolMetadata(poolAddress) {
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/*                               FALLBACK                                      */
-/* -------------------------------------------------------------------------- */
-
 function cacheFallback(poolAddress, reason) {
   const fallback = {
     projectMint: poolAddress,
@@ -466,10 +422,6 @@ function cacheFallback(poolAddress, reason) {
   console.warn('[POOL] Fallback cached:', reason);
   return fallback;
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                   EXPORTS                                   */
-/* -------------------------------------------------------------------------- */
 
 module.exports = {
   preloadAllPools,

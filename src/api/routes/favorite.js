@@ -1,10 +1,6 @@
-// src/api/routes/favorite.js
-// Favorites API routes - migrated from frontend
-
 const express = require('express');
 const router = express.Router();
 
-// GET /api/favorite - Get favorites (with optional filters)
 router.get('/', async (req, res) => {
   try {
     const { prisma } = req.resources;
@@ -19,7 +15,6 @@ router.get('/', async (req, res) => {
       where,
     });
 
-    // Map to snake_case for frontend compatibility
     const mappedFavorites = favorites.map(f => ({
       id: f.id,
       chain_id: f.chainId,
@@ -37,7 +32,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-// PUT /api/favorite - Upsert favorite
 router.put('/', async (req, res) => {
   try {
     const { prisma } = req.resources;
@@ -76,7 +70,6 @@ router.put('/', async (req, res) => {
   }
 });
 
-// DELETE /api/favorite - Delete favorite
 router.delete('/', async (req, res) => {
   try {
     const { prisma } = req.resources;

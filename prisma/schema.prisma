@@ -152,6 +152,7 @@ model InitialBuyExecutedEvent {
   stableAmount   BigInt   @map("stableamount")
   tokensReceived BigInt   @map("tokensreceived")
   isLocked       Boolean  @map("islocked")
+  newPrice       BigInt   @default(0) @map("newprice")
   createdAt      DateTime @default(now()) @map("createdat")
 
   @@id([trxHash, ordinal])

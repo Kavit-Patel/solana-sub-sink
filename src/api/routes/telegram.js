@@ -1,13 +1,6 @@
-// src/api/routes/telegram.js
-// Telegram API routes - migrated from frontend
-
 const express = require('express');
 const crypto = require('crypto');
 const router = express.Router();
-
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
 
 const verifyTelegramAuth = (telegramData) => {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
@@ -117,11 +110,6 @@ const serializeConnection = (connection) => {
   };
 };
 
-// ============================================================================
-// ROUTES
-// ============================================================================
-
-// GET /api/telegram/status - Check telegram connection status
 router.get('/status', async (req, res) => {
   try {
     const { prisma } = req.resources;
@@ -168,7 +156,6 @@ router.get('/status', async (req, res) => {
   }
 });
 
-// POST /api/telegram/verify - Verify and connect telegram
 router.post('/verify', async (req, res) => {
   try {
     const { prisma } = req.resources;
@@ -188,7 +175,6 @@ router.post('/verify', async (req, res) => {
       });
     }
 
-    // Verify Telegram authentication
     const isValidAuth = verifyTelegramAuth(telegramData);
     if (!isValidAuth) {
       return res.status(401).json({ 
@@ -197,7 +183,6 @@ router.post('/verify', async (req, res) => {
       });
     }
 
-    // Check if auth is still valid (not expired)
     if (!isAuthDateValid(telegramData.auth_date)) {
       return res.status(401).json({ 
         success: false,
@@ -205,7 +190,6 @@ router.post('/verify', async (req, res) => {
       });
     }
 
-    // Check group membership
     const membershipResult = await checkGroupMembership(telegramData.id);
     
     if (!membershipResult.isMember) {
@@ -217,13 +201,11 @@ router.post('/verify', async (req, res) => {
       });
     }
 
-    // Check if wallet is already connected
     const existingWalletConnection = await prisma.telegramConnection.findUnique({
       where: { walletAddress: walletAddress }
     });
 
     if (existingWalletConnection) {
-      // If same telegram account, update the connection
       if (existingWalletConnection.telegramId === BigInt(telegramData.id)) {
         const updatedConnection = await prisma.telegramConnection.update({
           where: { walletAddress: walletAddress },
@@ -250,19 +232,17 @@ router.post('/verify', async (req, res) => {
       }
     }
 
-    // Check if telegram account is connected to another wallet
-    const existingTelegramConnection = await prisma.telegramConnection.findFirst({
-      where: { telegramId: BigInt(telegramData.id) }
-    });
+    // const existingTelegramConnection = await prisma.telegramConnection.findFirst({
+    //   where: { telegramId: BigInt(telegramData.id) }
+    // });
 
-    if (existingTelegramConnection) {
-      return res.status(409).json({
-        success: false,
-        error: `This Telegram account is already connected to a different wallet = ${existingTelegramConnection.walletAddress.substring(0,5)}...`
-      });
-    }
+    // if (existingTelegramConnection) {
+    //   return res.status(409).json({
+    //     success: false,
+    //     error: `This Telegram account is already connected to a different wallet = ${existingTelegramConnection.walletAddress.substring(0,5)}...`
+    //   });
+    // }
 
-    // Create new connection
     const newConnection = await prisma.telegramConnection.create({
       data: {
         walletAddress: walletAddress,
@@ -291,7 +271,6 @@ router.post('/verify', async (req, res) => {
   }
 });
 
-// POST /api/telegram/disconnect - Disconnect telegram
 router.post('/disconnect', async (req, res) => {
   try {
     const { prisma } = req.resources;
@@ -322,7 +301,6 @@ router.post('/disconnect', async (req, res) => {
   }
 });
 
-// PUT /api/telegram/alerts - Update alerts setting
 router.put('/alerts', async (req, res) => {
   try {
     const { prisma } = req.resources;

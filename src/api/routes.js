@@ -290,22 +290,13 @@
 
 
 
-// src/api/routes.js
-// Main API routes - includes blockchain data routes and app data routes
-
 const express = require('express');
 const router = express.Router();
 
-// Import app data routes (migrated from frontend)
 const favoriteRoutes = require('./routes/favorite');
 const telegramRoutes = require('./routes/telegram');
 const configRoutes = require('./routes/config');
 
-// ============================================================================
-// BLOCKCHAIN DATA ROUTES (existing functionality)
-// ============================================================================
-
-// GET /api/buy-sell-data/:tokenAddress - Get buy/sell data for a token
 router.get('/buy-sell-data/:tokenAddress', async (req, res) => {
   try {
     const { tokenAddress } = req.params;
@@ -354,7 +345,6 @@ router.get('/buy-sell-data/:tokenAddress', async (req, res) => {
   }
 });
 
-// GET /api/token-data/:tokenAddress - Get token metadata
 router.get('/token-data/:tokenAddress', async (req, res) => {
   try {
     const { tokenAddress } = req.params;
@@ -400,7 +390,6 @@ router.get('/token-data/:tokenAddress', async (req, res) => {
   }
 });
 
-// GET /api/token-holders/:tokenAddress - Get token holders
 router.get('/token-holders/:tokenAddress', async (req, res) => {
   try {
     const { tokenAddress } = req.params;
@@ -434,7 +423,6 @@ router.get('/token-holders/:tokenAddress', async (req, res) => {
   }
 });
 
-// GET /api/tokens - Get all tokens
 router.get('/tokens', async (req, res) => {
   try {
     const { db } = req.resources;
@@ -469,7 +457,6 @@ router.get('/tokens', async (req, res) => {
   }
 });
 
-// GET /api/recent-trades - Get recent trades across all tokens
 router.get('/recent-trades', async (req, res) => {
   try {
     const { db } = req.resources;
@@ -516,7 +503,6 @@ router.get('/recent-trades', async (req, res) => {
   }
 });
 
-// GET /api/token-stats/:tokenAddress - Get aggregated stats for a token
 router.get('/token-stats/:tokenAddress', async (req, res) => {
   try {
     const { tokenAddress } = req.params;
@@ -550,10 +536,6 @@ router.get('/token-stats/:tokenAddress', async (req, res) => {
     res.status(500).json({ message: 'Internal server error', data: {} });
   }
 });
-
-// ============================================================================
-// APP DATA ROUTES (migrated from frontend)
-// ============================================================================
 
 router.use('/favorite', favoriteRoutes);
 router.use('/telegram', telegramRoutes);

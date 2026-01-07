@@ -1,5 +1,5 @@
 {
-  "address": "EuWAmQcRtobK7WVu7af2jDemaWNZzYFZCzyJ5RUmaUng",
+  "address": "H4CcWJwS9EkAfqbMgWXvBppfSnKZHHLF1U5kA8F9Gmk",
   "metadata": {
     "name": "solana",
     "version": "0.1.0",
@@ -1658,11 +1658,6 @@
           }
         },
         {
-          "name": "payer",
-          "writable": true,
-          "signer": true
-        },
-        {
           "name": "creator_stable_account",
           "writable": true
         },
@@ -1701,10 +1696,6 @@
         {
           "name": "associated_token_program",
           "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
-        },
-        {
-          "name": "rent",
-          "address": "SysvarRent111111111111111111111111111111111"
         }
       ],
       "args": [
@@ -2001,8 +1992,9 @@
         {
           "name": "project_mint",
           "docs": [
-            "Token-2022: Use InterfaceAccount for project mint"
-          ]
+            "Token-2022: Use InterfaceAccount for project mint (must be mut for set_transfer_fee)"
+          ],
+          "writable": true
         },
         {
           "name": "stable_mint"
@@ -3417,7 +3409,7 @@
         {
           "name": "fee_receiver_project_ata",
           "docs": [
-            "Token-2022: Fee receiver's project ATA"
+            "Token-2022: Fee receiver's project ATA (for platform's buy_tax cut)"
           ],
           "writable": true,
           "pda": {
@@ -6634,6 +6626,31 @@
       "code": 6065,
       "name": "InvalidTokenAccount",
       "msg": "Invalid token account"
+    },
+    {
+      "code": 6066,
+      "name": "InvalidMetadataAccount",
+      "msg": "Invalid metadata account"
+    },
+    {
+      "code": 6067,
+      "name": "InvalidMint",
+      "msg": "Invalid mint address"
+    },
+    {
+      "code": 6068,
+      "name": "InvalidMintSpace",
+      "msg": "Ivalid mint space"
+    },
+    {
+      "code": 6069,
+      "name": "MintAccountAlreadyInitialized",
+      "msg": "Mint account already initialized"
+    },
+    {
+      "code": 6070,
+      "name": "InvalidAccountOwner",
+      "msg": "Invalid account owner"
     }
   ],
   "types": [
@@ -6991,6 +7008,10 @@
           {
             "name": "is_locked",
             "type": "bool"
+          },
+          {
+            "name": "new_price",
+            "type": "u128"
           }
         ]
       }

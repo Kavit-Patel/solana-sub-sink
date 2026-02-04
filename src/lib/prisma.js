@@ -1,18 +1,18 @@
-const { PrismaClient } = require('@prisma/client');
+// const { PrismaClient } = require('@prisma/client');
 
-let prisma;
+// let prisma;
 
-if (process.env.NODE_ENV === 'production') {
-  prisma = new PrismaClient({
-    log: ['error', 'warn'],
-  });
-} else {
-  if (!global.prisma) {
-    global.prisma = new PrismaClient({
-      log: ['query', 'error', 'warn'],
-    });
-  }
-  prisma = global.prisma;
-}
+// if (process.env.NODE_ENV === 'production') {
+//   prisma = new PrismaClient({
+//     log: ['error', 'warn'],
+//   });
+// } else {
+//   if (!global.prisma) {
+//     global.prisma = new PrismaClient({
+//       log: ['query', 'error', 'warn'],
+//     });
+//   }
+//   prisma = global.prisma;
+// }
 
-module.exports = prisma;
+// module.exports = prisma;

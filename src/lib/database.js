@@ -175,30 +175,38 @@ require('dotenv').config();
 
 class Database {
   constructor() {
+    // this.pool = new Pool({
+    //   connectionString: process.env.DATABASE_URL,
+    //   ssl: {
+    //     rejectUnauthorized: false
+    //   },
+    //   min: 5,                    
+    //   max: 20,                 
+    //   idleTimeoutMillis: 0,    
+    //   connectionTimeoutMillis: 5000  
+    // });
     this.pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      ssl: {
-        rejectUnauthorized: false
-      },
+      ssl: process.env.DATABASE_SSL === 'true' ? { rejectUnauthorized: false } : false,
       min: 5,                    
       max: 20,                 
       idleTimeoutMillis: 0,    
       connectionTimeoutMillis: 5000  
     });
 
-    this.prisma = null;
-  }
+  //   this.prisma = null;
+  // }
 
-  async initializePrisma() {
-    try {
-      const prisma = require('./prisma');
-      this.prisma = prisma;
-      console.log('✅ Prisma client initialized');
-      return true;
-    } catch (error) {
-      console.error('❌ Failed to initialize Prisma:', error.message);
-      return false;
-    }
+  // async initializePrisma() {
+  //   try {
+  //     const prisma = require('./prisma');
+  //     this.prisma = prisma;
+  //     console.log('✅ Prisma client initialized');
+  //     return true;
+  //   } catch (error) {
+  //     console.error('❌ Failed to initialize Prisma:', error.message);
+  //     return false;
+  //   }
   }
 
   async testConnection() {
@@ -326,14 +334,18 @@ class Database {
     }
   }
 
+  // async close() {
+  //   await this.pool.end();
+  //   console.log('🔌 pg Pool connection closed');
+
+  //   if (this.prisma) {
+  //     await this.prisma.$disconnect();
+  //     console.log('🔌 Prisma connection closed');
+  //   }
+  // }
   async close() {
     await this.pool.end();
     console.log('🔌 pg Pool connection closed');
-
-    if (this.prisma) {
-      await this.prisma.$disconnect();
-      console.log('🔌 Prisma connection closed');
-    }
   }
 }
 

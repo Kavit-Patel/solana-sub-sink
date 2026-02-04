@@ -261,13 +261,18 @@ const { startSink } = require('./sink/stream');
 const { startAPI } = require('./api/server');
 const Database = require('./lib/database');
 const Cache = require('./lib/cache');
-const prisma = require('./lib/prisma');
+// const prisma = require('./lib/prisma');
 
 const rpcClient = require('./lib/rpc-client');
 
+// const sharedResources = {
+//   db: null,
+//   prisma: null, 
+//   cache: null,
+//   rpcClient: null,
+// };
 const sharedResources = {
   db: null,
-  prisma: null, 
   cache: null,
   rpcClient: null,
 };
@@ -289,11 +294,11 @@ async function main() {
     await sharedResources.db.initializeSchema();
     console.log(' pg Pool ready');
 
-    console.log('📦 Initializing Prisma client...');
-    sharedResources.prisma = prisma;
+    // console.log('📦 Initializing Prisma client...');
+    // sharedResources.prisma = prisma;
     
-    await prisma.$connect();
-    console.log(' Prisma client connected');
+    // await prisma.$connect();
+    // console.log(' Prisma client connected');
     console.log(' Initializing cache...');
     sharedResources.cache = new Cache();
     sharedResources.cache.startCleanup(60000);
@@ -310,6 +315,26 @@ async function main() {
     apiServer = startAPI(sharedResources, port);
     console.log(` API listening on http://localhost:${port}`);
 
+    // console.log('\n📡 Available API endpoints:');
+    // console.log('   Blockchain Data:');
+    // console.log('     GET  /api/buy-sell-data/:tokenAddress');
+    // console.log('     GET  /api/token-data/:tokenAddress');
+    // console.log('     GET  /api/token-holders/:tokenAddress');
+    // console.log('     GET  /api/tokens');
+    // console.log('     GET  /api/recent-trades');
+    // console.log('     GET  /api/token-stats/:tokenAddress');
+    // console.log('   App Data:');
+    // console.log('     GET  /api/favorite');
+    // console.log('     PUT  /api/favorite');
+    // console.log('     GET  /api/telegram/status');
+    // console.log('     POST /api/telegram/verify');
+    // console.log('     POST /api/telegram/disconnect');
+    // console.log('     PUT  /api/telegram/alerts');
+    // console.log('     GET  /api/config');
+    // console.log('     PUT  /api/config');
+    // console.log('   Health:');
+    // console.log('     GET  /health');
+    // console.log('     GET  /status/db');
     console.log('\n📡 Available API endpoints:');
     console.log('   Blockchain Data:');
     console.log('     GET  /api/buy-sell-data/:tokenAddress');
@@ -318,15 +343,6 @@ async function main() {
     console.log('     GET  /api/tokens');
     console.log('     GET  /api/recent-trades');
     console.log('     GET  /api/token-stats/:tokenAddress');
-    console.log('   App Data:');
-    console.log('     GET  /api/favorite');
-    console.log('     PUT  /api/favorite');
-    console.log('     GET  /api/telegram/status');
-    console.log('     POST /api/telegram/verify');
-    console.log('     POST /api/telegram/disconnect');
-    console.log('     PUT  /api/telegram/alerts');
-    console.log('     GET  /api/config');
-    console.log('     PUT  /api/config');
     console.log('   Health:');
     console.log('     GET  /health');
     console.log('     GET  /status/db');
@@ -362,6 +378,33 @@ async function main() {
   }
 }
 
+// async function gracefulShutdown() {
+//   console.log('\n Shutting down gracefully...');
+
+//   try {
+//     if (apiServer) {
+//       console.log('🔌 Closing API server...');
+//       apiServer.close();
+//     }
+
+//     if (sharedResources.prisma) {
+//       console.log('🔌 Disconnecting Prisma...');
+//       await sharedResources.prisma.$disconnect();
+//     }
+
+//     if (sharedResources.db) {
+//       console.log(' Closing database pool...');
+//       await sharedResources.db.close();
+//     }
+//   } catch (err) {
+//     console.error(' Shutdown error:', err);
+//   }
+
+//   setTimeout(() => {
+//     console.log(' Exit complete');
+//     process.exit(0);
+//   }, 500);
+// }
 async function gracefulShutdown() {
   console.log('\n Shutting down gracefully...');
 
@@ -369,11 +412,6 @@ async function gracefulShutdown() {
     if (apiServer) {
       console.log('🔌 Closing API server...');
       apiServer.close();
-    }
-
-    if (sharedResources.prisma) {
-      console.log('🔌 Disconnecting Prisma...');
-      await sharedResources.prisma.$disconnect();
     }
 
     if (sharedResources.db) {

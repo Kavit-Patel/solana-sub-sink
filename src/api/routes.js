@@ -293,9 +293,9 @@
 const express = require('express');
 const router = express.Router();
 
-const favoriteRoutes = require('./routes/favorite');
-const telegramRoutes = require('./routes/telegram');
-const configRoutes = require('./routes/config');
+// const favoriteRoutes = require('./routes/favorite');
+// const telegramRoutes = require('./routes/telegram');
+// const configRoutes = require('./routes/config');
 
 router.get('/buy-sell-data/:tokenAddress', async (req, res) => {
   try {
@@ -537,8 +537,8 @@ router.get('/token-stats/:tokenAddress', async (req, res) => {
   }
 });
 
-router.use('/favorite', favoriteRoutes);
-router.use('/telegram', telegramRoutes);
-router.use('/config', configRoutes);
+// router.use('/favorite', favoriteRoutes);
+// router.use('/telegram', telegramRoutes);
+// router.use('/config', configRoutes);
 
 module.exports = router;

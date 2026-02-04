@@ -69,19 +69,31 @@ function startAPI(resources, port) {
   
   app.use('/api', routes);
   
+  // app.get('/health', (req, res) => {
+  //   res.json({ 
+  //     status: 'ok', 
+  //     timestamp: new Date(),
+  //     services: {
+  //       database: !!resources.db,
+  //       prisma: !!resources.prisma,
+  //       cache: !!resources.cache,
+  //       rpcClient: !!resources.rpcClient
+  //     }
+  //   });
+  // });
+
   app.get('/health', (req, res) => {
     res.json({ 
       status: 'ok', 
       timestamp: new Date(),
       services: {
         database: !!resources.db,
-        prisma: !!resources.prisma,
         cache: !!resources.cache,
         rpcClient: !!resources.rpcClient
       }
     });
   });
-
+  
   app.get('/status/db', async (req, res) => {
     try {
       const client = await resources.db.pool.connect();

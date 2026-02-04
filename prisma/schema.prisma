@@ -99,13 +99,14 @@ model PoolCreatedEvent {
   endPrice        BigInt   @map("endprice")
   requireRaiseUsd BigInt   @map("requireraiseusd")
   hasWalletLimits Boolean  @map("haswalletlimits")
-  useRaydium      Boolean  @map("useraydium")
+  dexType         String   @map("dextype")
   createdAt       DateTime @default(now()) @map("createdat")
 
   @@id([trxHash, ordinal])
   @@map("pool_created_events")
   @@index([pool])
   @@index([projectMint])
+  @@index([dexType])
 }
 
 model TokenBoughtEvent {

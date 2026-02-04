@@ -725,9 +725,6 @@ async function processPoolCreatedEvent(txHash, fields, client, resources, cursor
   if ('hasWalletLimits' in cleanFields) {
     cleanFields.hasWalletLimits = Boolean(cleanFields.hasWalletLimits);
   }
-  if ('useRaydium' in cleanFields) {
-    cleanFields.useRaydium = Boolean(cleanFields.useRaydium);
-  }
   
   const eventColumns = Object.keys(cleanFields);
   const eventValues = Object.values(cleanFields);

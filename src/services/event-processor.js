@@ -88,7 +88,7 @@ async function processSellEvent(txHash, fields, client, resources, cursor, block
       Math.floor(Date.now() / 1000),
       0,
       newPrice,  // Added newPrice
-      fields.seller.toLowerCase(),
+      fields.seller,
       tokenInfo.projectMint,
       `-${fields.projectAmountIn}`,
       cursor,
@@ -132,7 +132,7 @@ async function processSellEvent(txHash, fields, client, resources, cursor, block
       Math.floor(Date.now() / 1000),
       0,
       newPrice,  // Added newPrice
-      fields.seller.toLowerCase(),
+      fields.seller,
       tokenInfo.projectMint,
       `-${fields.projectAmountIn}`
     ];
@@ -209,7 +209,7 @@ async function processBuyEvent(txHash, fields, client, resources, cursor, blockN
       Math.floor(Date.now() / 1000),
       0,
       newPrice,  // Added newPrice
-      (fields.recipient || fields.buyer).toLowerCase(),
+      (fields.recipient || fields.buyer),
       tokenInfo.projectMint,
       fields.projectTokensOut,
       cursor,
@@ -253,7 +253,7 @@ async function processBuyEvent(txHash, fields, client, resources, cursor, blockN
       Math.floor(Date.now() / 1000),
       0,
       newPrice,  // Added newPrice
-      (fields.recipient || fields.buyer).toLowerCase(),
+      (fields.recipient || fields.buyer),
       tokenInfo.projectMint,
       fields.projectTokensOut
     ];
@@ -464,7 +464,7 @@ async function updateTokenHolderBalance(address, tokenId, amount, client) {
     DO UPDATE SET
       balance = GREATEST(0, tokenHolders.balance + $3),
       lastUpdated = NOW()
-  `, [address.toLowerCase(), tokenId, amount]);
+  `, [address, tokenId, amount]);
 }
 
 module.exports = { processEvent };

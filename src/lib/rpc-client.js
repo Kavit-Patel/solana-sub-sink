@@ -59,7 +59,7 @@ async function preloadAllPools() {
 
   let accounts;
   try {
-    const discriminator = getAccountDiscriminator('pool');
+    const discriminator = getAccountDiscriminator('Pool');
 
     accounts = await connection.getProgramAccounts(PROGRAM_ID, {
       filters: [
